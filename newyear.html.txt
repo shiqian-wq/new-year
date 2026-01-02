@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>师傅，新年快乐！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="m-0 p-0 h-screen overflow-hidden bg-black relative">
+    <div id="fireworks-container" class="absolute top-0 left-0 w-full h-full pointer-events-none"></div>
+    <div id="message" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white text-5xl font-bold opacity-0 transition-opacity duration-1000">
+        师傅，新年快乐！
+    </div>
+
+    <script>
+        const container = document.getElementById('fireworks-container');
+        const message = document.getElementById('message');
+        let animationId;
+
+        function createFirework(x, y) {
+            const firework = document.createElement('div');
+            firework.classList.add('absolute', 'w-2', 'h-2', 'bg-white', 'rounded-full');
+            firework.style.left = `${x}px`;
+            firework.style.top = `${y}px`;
+            container.appendChild(firework);
+
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 100 + Math.random() * 100;
+            const targetX = x + Math.cos(angle) * distance;
+            const targetY = y + Math.sin(angle) * distance;
+
+            let startTime = null;
+            const duration = 1000;
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const currentX = x + (targetX - x) * progress;
+                const currentY = y + (targetY - y) * progress;
+
+                firework.style.left = `${currentX}px`;
+                firework.style.top = `${currentY}px`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    explode(currentX, currentY);
+                    container.removeChild(firework);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function explode(x, y) {
+            const particles = 100;
+            for (let i = 0; i < particles; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('absolute', 'w-1', 'h-1', 'rounded-full');
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                const hue = Math.random() * 360;
+                particle.style.backgroundColor = `hsl(${hue}, 100%, 50%)`;
+
+                container.appendChild(particle);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 50 + Math.random() * 50;
+                const targetX = x + Math.cos(angle) * distance;
+                const targetY = y + Math.sin(angle) * distance;
+
+                let startTime = null;
+                const duration = 500;
+
+                function animate(timestamp) {
+                    if (!startTime) startTime = timestamp;
+                    const progress = Math.min((timestamp - startTime) / duration, 1);
+                    const currentX = x + (targetX - x) * progress;
+                    const currentY = y + (targetY - y) * progress;
+
+                    particle.style.left = `${currentX}px`;
+                    particle.style.top = `${currentY}px`;
+                    particle.style.opacity = 1 - progress;
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        container.removeChild(particle);
+                    }
+                }
+
+                requestAnimationFrame(animate);
+            }
+        }
+
+        function animateBackground() {
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight;
+            createFirework(x, y);
+
+            animationId = requestAnimationFrame(animateBackground);
+        }
+
+        window.addEventListener('load', () => {
+            message.classList.add('opacity-100');
+            animateBackground();
+        });
+
+        window.addEventListener('beforeunload', () => {
+            cancelAnimationFrame(animationId);
+        });
+    </script>
+</body>
+</html>
